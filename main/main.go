@@ -82,6 +82,7 @@ func main() {
 		validFrom int64
 		validTo   int64
 		leafTime  int64
+		ips       string
 	}
 
 	// Define a variable to keep track of the number of entries in the current output file
@@ -116,7 +117,7 @@ func main() {
 				entriesWritten = 0
 			}
 
-			if _, err := out.Write([]byte(fmt.Sprintf("%v,%v,%v,%v,%v,%v,%v\n", entry.index, entry.cname, entry.name, entry.isPrecert, entry.validFrom, entry.validTo, entry.leafTime))); err != nil {
+			if _, err := out.Write([]byte(fmt.Sprintf("%v,%v,%v,%v,%v,%v,%v,%v\n", entry.index, entry.cname, entry.name, entry.isPrecert, entry.validFrom, entry.validTo, entry.leafTime, entry.ips))); err != nil {
 				panic(err)
 			}
 			entriesWritten++
@@ -162,7 +163,9 @@ func main() {
 					isPrecert: 0,
 					validFrom: parsedEntry.X509Cert.NotBefore.Unix(),
 					validTo:   parsedEntry.X509Cert.NotAfter.Unix(),
-					leafTime:  int64(parsedEntry.Leaf.TimestampedEntry.Timestamp) / 1000}
+					leafTime:  int64(parsedEntry.Leaf.TimestampedEntry.Timestamp) / 1000,
+					ips:       strings.Join(getIPAddresses(parsedEntry), ";"),
+				}
 			}
 
 			return nil
@@ -194,6 +197,7 @@ func main() {
 					validFrom: parsedEntry.Precert.TBSCertificate.NotBefore.Unix(),
 					validTo:   parsedEntry.Precert.TBSCertificate.NotAfter.Unix(),
 					leafTime:  int64(parsedEntry.Leaf.TimestampedEntry.Timestamp) / 1000,
+					ips:       strings.Join(getIPAddresses(parsedEntry), ";"),
 				}
 			}
 			// Removed the filtering for unexpired certs
@@ -242,6 +246,31 @@ func getDomainNames(entry *ct.LogEntry) (names []string) {
 	sort.Strings(names)
 
 	return names
+}
+
+// getIPAddresses collects the unique IP addresses from the SAN field of the
+// certificate or precertificate, sorted for a stable output order.
+func getIPAddresses(entry *ct.LogEntry) (ips []string) {
+	ipMap := make(map[string]struct{})
+
+	if entry.X509Cert != nil {
+		for _, ip := range entry.X509Cert.IPAddresses {
+			ipMap[ip.String()] = struct{}{}
+		}
+	}
+
+	if entry.Precert != nil && entry.Precert.TBSCertificate != nil {
+		for _, ip := range entry.Precert.TBSCertificate.IPAddresses {
+			ipMap[ip.String()] = struct{}{}
+		}
+	}
+
+	for ip := range ipMap {
+		ips = append(ips, ip)
+	}
+	sort.Strings(ips)
+
+	return ips
 }
 
 func getFileWriter(path string, level zstd.EncoderLevel) (io.Writer, func() error, error) {
