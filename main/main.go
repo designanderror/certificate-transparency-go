@@ -3,10 +3,13 @@ package main
 import (
 	"bufio"
 	"context"
+	stdx509 "crypto/x509"
+	"encoding/base64"
 	"flag"
 	"fmt"
 	"io"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"runtime"
@@ -14,6 +17,7 @@ import (
 	"strings" //new import
 	"time"
 
+	"filippo.io/sunlight"
 	ct "github.com/google/certificate-transparency-go"
 	"github.com/google/certificate-transparency-go/client"
 	"github.com/google/certificate-transparency-go/jsonclient"
@@ -31,6 +35,12 @@ var (
 	url       = flag.String("url", "", "")
 	noPrecert = flag.Bool("no_precert", false, "")
 	maxen     = flag.Int("maxen", 10000000, "")
+
+	// Flags for tiled logs (c2sp.org/static-ct-api).
+	tiled     = flag.Bool("tiled", false, "read a tiled (Static CT API) log; --url must be the log's monitoring_url")
+	logKey    = flag.String("key", "", "tiled logs: the log's public key, base64 DER, as in the log list's \"key\" field")
+	userAgent = flag.String("user_agent", "", "tiled logs: User-Agent, must contain an email address or +https:// URL so log operators can contact you")
+	tiledConc = flag.Int("tiled_concurrency", 10, "tiled logs: maximum number of parallel tile requests")
 )
 
 func main() {
@@ -128,9 +138,107 @@ func main() {
 		done <- true
 	}()
 
-	// removed previous now and added a new
-	now := time.Date(2017, time.January, 1, 0, 0, 0, 0, time.UTC)
 	start := time.Now()
+
+	// Tiled logs (c2sp.org/static-ct-api) are read with the sunlight client
+	// instead of the RFC 6962 scanner. The checkpoint signature is verified
+	// against --key, and every tile is checked against the checkpoint.
+	if *tiled {
+		if *logKey == "" || *userAgent == "" || strings.Contains(*userAgent, "CHANGE_ME") {
+			panic("--tiled requires --key and --user_agent containing your email address or +https:// URL (set UA in tiled_config.sh)")
+		}
+		der, err := base64.StdEncoding.DecodeString(*logKey)
+		if err != nil {
+			panic(err)
+		}
+		pub, err := stdx509.ParsePKIXPublicKey(der)
+		if err != nil {
+			panic(err)
+		}
+
+		// Tiles are fetched in parallel, so allow enough idle connections per host.
+		tr := hc.Transport.(*http.Transport).Clone()
+		tr.MaxIdleConnsPerHost = *tiledConc
+		// Without this, a cloned Transport offers HTTP/2 in TLS but cannot speak it.
+		tr.ForceAttemptHTTP2 = true
+
+		tc, err := sunlight.NewClient(&sunlight.ClientConfig{
+			MonitoringPrefix: *url,
+			PublicKey:        pub,
+			HTTPClient:       &http.Client{Timeout: hc.Timeout, Transport: tr},
+			UserAgent:        *userAgent,
+			ConcurrencyLimit: *tiledConc,
+			Logger:           slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelWarn})),
+		})
+		if err != nil {
+			panic(err)
+		}
+		checkpoint, _, err := tc.Checkpoint(ctx)
+		if err != nil {
+			panic(err)
+		}
+		log.Printf("Got checkpoint: origin %q, tree size %d", checkpoint.Origin, checkpoint.N)
+
+		g := errgroup.Group{}
+		g.SetLimit(2000)
+
+		// Entries stops before the final, partial data tile; those entries are
+		// picked up by the next run.
+		for index, e := range tc.Entries(ctx, checkpoint.Tree, *from) {
+			if *to > 0 && index >= *to {
+				break
+			}
+			if e.IsPrecert && *noPrecert {
+				continue
+			}
+			g.Go(func() error {
+				if index%10000 == 0 {
+					log.Printf("At %v", index)
+				}
+
+				var cert *x509.Certificate
+				var parsedEntry ct.LogEntry
+				var err error
+				if e.IsPrecert {
+					// For precertificates, Certificate holds the TBSCertificate.
+					cert, err = x509.ParseTBSCertificate(e.Certificate)
+					parsedEntry.Precert = &ct.Precertificate{TBSCertificate: cert}
+				} else {
+					cert, err = x509.ParseCertificate(e.Certificate)
+					parsedEntry.X509Cert = cert
+				}
+				if x509.IsFatal(err) || cert == nil {
+					log.Printf("Process entry at index %d: <unparsed: %v>", index, err)
+					return nil
+				}
+				isPrecert := 0
+				if e.IsPrecert {
+					isPrecert = 1
+				}
+				nameChan <- resultEntry{
+					name:      strings.Join(getDomainNames(&parsedEntry), ";"),
+					cname:     cert.Subject.CommonName,
+					index:     index,
+					isPrecert: isPrecert,
+					validFrom: cert.NotBefore.Unix(),
+					validTo:   cert.NotAfter.Unix(),
+					leafTime:  e.Timestamp / 1000,
+					ips:       strings.Join(getIPAddresses(&parsedEntry), ";"),
+				}
+				return nil
+			})
+		}
+
+		log.Println("Took ", time.Since(start))
+
+		g.Wait()
+		close(nameChan)
+		<-done
+		if err := tc.Err(); err != nil {
+			panic(err)
+		}
+		return
+	}
 
 	f := scanner.NewFetcher(c, &opts.FetcherOptions)
 	sth, err := f.Prepare(ctx)
@@ -153,19 +261,16 @@ func main() {
 				log.Printf("Process cert at index %d: <unparsed: %v>", entry.Index, err)
 				return nil
 			}
-			// added logic - from 2017
-			if parsedEntry.X509Cert.NotBefore.After(now) {
-				names := getDomainNames(parsedEntry)
-				nameChan <- resultEntry{
-					name:      strings.Join(names, ";"), // Join domain names with a comma
-					cname:     parsedEntry.X509Cert.Subject.CommonName,
-					index:     entry.Index,
-					isPrecert: 0,
-					validFrom: parsedEntry.X509Cert.NotBefore.Unix(),
-					validTo:   parsedEntry.X509Cert.NotAfter.Unix(),
-					leafTime:  int64(parsedEntry.Leaf.TimestampedEntry.Timestamp) / 1000,
-					ips:       strings.Join(getIPAddresses(parsedEntry), ";"),
-				}
+			names := getDomainNames(parsedEntry)
+			nameChan <- resultEntry{
+				name:      strings.Join(names, ";"), // Join domain names with a comma
+				cname:     parsedEntry.X509Cert.Subject.CommonName,
+				index:     entry.Index,
+				isPrecert: 0,
+				validFrom: parsedEntry.X509Cert.NotBefore.Unix(),
+				validTo:   parsedEntry.X509Cert.NotAfter.Unix(),
+				leafTime:  int64(parsedEntry.Leaf.TimestampedEntry.Timestamp) / 1000,
+				ips:       strings.Join(getIPAddresses(parsedEntry), ";"),
 			}
 
 			return nil
@@ -186,19 +291,16 @@ func main() {
 				log.Printf("Process precert at index %d: <unparsed: %v>", entry.Index, err)
 				return nil
 			}
-			// added logic - from 2017
-			if parsedEntry.Precert.TBSCertificate.NotBefore.After(now) {
-				names := getDomainNames(parsedEntry)
-				nameChan <- resultEntry{
-					name:      strings.Join(names, ";"), // Join domain names with a comma
-					cname:     parsedEntry.Precert.TBSCertificate.Subject.CommonName,
-					index:     entry.Index,
-					isPrecert: 1,
-					validFrom: parsedEntry.Precert.TBSCertificate.NotBefore.Unix(),
-					validTo:   parsedEntry.Precert.TBSCertificate.NotAfter.Unix(),
-					leafTime:  int64(parsedEntry.Leaf.TimestampedEntry.Timestamp) / 1000,
-					ips:       strings.Join(getIPAddresses(parsedEntry), ";"),
-				}
+			names := getDomainNames(parsedEntry)
+			nameChan <- resultEntry{
+				name:      strings.Join(names, ";"), // Join domain names with a comma
+				cname:     parsedEntry.Precert.TBSCertificate.Subject.CommonName,
+				index:     entry.Index,
+				isPrecert: 1,
+				validFrom: parsedEntry.Precert.TBSCertificate.NotBefore.Unix(),
+				validTo:   parsedEntry.Precert.TBSCertificate.NotAfter.Unix(),
+				leafTime:  int64(parsedEntry.Leaf.TimestampedEntry.Timestamp) / 1000,
+				ips:       strings.Join(getIPAddresses(parsedEntry), ";"),
 			}
 			// Removed the filtering for unexpired certs
 

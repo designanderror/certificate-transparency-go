@@ -52,9 +52,9 @@
 #go run main/main.go --out /INET/certlog/work/tmp/yeti24_$MAX --url https://yeti2024.ct.digicert.com/log --from $MAX
 
 
-MAX=$(find /INET/certlog/work/yeti -name 'yeti25_*' -exec sh -c "zstdcat {} | tail -n 1 | cut -d, -f1" \; | sort -n | tail -n 1)
-MAX=${MAX:-0}
-go run main/main.go --out /INET/zonefiles2/static00/tmp2/yeti25_$MAX --url https://yeti2025.ct.digicert.com/log --from $MAX
+#MAX=$(find /INET/certlog/work/yeti -name 'yeti25_*' -exec sh -c "zstdcat {} | tail -n 1 | cut -d, -f1" \; | sort -n | tail -n 1)
+#MAX=${MAX:-0}
+#go run main/main.go --out /INET/zonefiles2/static00/tmp2/yeti25_$MAX --url https://yeti2025.ct.digicert.com/log --from $MAX
 
 
 #MAX=$(find /INET/certlog/work/wyvern -name 'wyvern25h1_*' -exec sh -c "zstdcat {} | tail -n 1 | cut -d, -f1" \; | sort -n | tail -n 1)
