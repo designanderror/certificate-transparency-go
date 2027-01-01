@@ -5,10 +5,10 @@ source "$(dirname "$0")/tiled_config.sh"
 
 cd /INET/certlog/work/certificate-transparency-go
 
-mkdir -p /INET/certlog/work/plumbersarms_2026h2
-MAX=$(find /INET/certlog/work/plumbersarms_2026h2 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
-MAX=${MAX:-0}
-go run main/main.go --tiled --out /INET/certlog/work/plumbersarms_2026h2/plumbersarms26h2_$MAX --url https://storage.googleapis.com/plumbersarms2026h2.prod.certificate.transparency.goog/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERcKG6mGyrCTtzkWBNT51LFFsM1lZ3ZPSIoXgVilDtnY0dyhwKSX7jomkXvdyqWr8DOP3HA6I6kzmREX5wpUvug== --user_agent "$UA" --from $MAX
+#mkdir -p /INET/certlog/work/plumbersarms_2026h2
+#MAX=$(find /INET/certlog/work/plumbersarms_2026h2 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
+#MAX=${MAX:-0}
+#go run main/main.go --tiled --out /INET/certlog/work/plumbersarms_2026h2/plumbersarms26h2_$MAX --url https://storage.googleapis.com/plumbersarms2026h2.prod.certificate.transparency.goog/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERcKG6mGyrCTtzkWBNT51LFFsM1lZ3ZPSIoXgVilDtnY0dyhwKSX7jomkXvdyqWr8DOP3HA6I6kzmREX5wpUvug== --user_agent "$UA" --from $MAX
 
 mkdir -p /INET/certlog/work/plumbersarms_2027h1
 MAX=$(find /INET/certlog/work/plumbersarms_2027h1 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)

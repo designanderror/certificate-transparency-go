@@ -5,10 +5,10 @@ source "$(dirname "$0")/tiled_config.sh"
 
 cd /INET/certlog/work/certificate-transparency-go
 
-mkdir -p /INET/certlog/work/trastevere_2026h2
-MAX=$(find /INET/certlog/work/trastevere_2026h2 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
-MAX=${MAX:-0}
-go run main/main.go --tiled --out /INET/certlog/work/trastevere_2026h2/trastevere26h2_$MAX --url https://trastevere2026h2.skylight.geomys.org/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEEzFcfnR+P+xG2TA2LWjhkeMcQMTU62r6koepINb7hwcl/hitPLeUzD3vRDpNyvq+9Vrci1FEmctYDWH+iZ2hww== --user_agent "$UA" --from $MAX
+#mkdir -p /INET/certlog/work/trastevere_2026h2
+#MAX=$(find /INET/certlog/work/trastevere_2026h2 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
+#MAX=${MAX:-0}
+#go run main/main.go --tiled --out /INET/certlog/work/trastevere_2026h2/trastevere26h2_$MAX --url https://trastevere2026h2.skylight.geomys.org/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEEzFcfnR+P+xG2TA2LWjhkeMcQMTU62r6koepINb7hwcl/hitPLeUzD3vRDpNyvq+9Vrci1FEmctYDWH+iZ2hww== --user_agent "$UA" --from $MAX
 
 mkdir -p /INET/certlog/work/trastevere_2027h1
 MAX=$(find /INET/certlog/work/trastevere_2027h1 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)

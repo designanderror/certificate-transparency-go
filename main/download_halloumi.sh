@@ -5,15 +5,15 @@ source "$(dirname "$0")/tiled_config.sh"
 
 cd /INET/certlog/work/certificate-transparency-go
 
-mkdir -p /INET/certlog/work/halloumi_2026h1
-MAX=$(find /INET/certlog/work/halloumi_2026h1 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
-MAX=${MAX:-0}
-go run main/main.go --tiled --out /INET/certlog/work/halloumi_2026h1/halloumi26h1_$MAX --url https://halloumi2026h1.mon.ct.ipng.ch/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzdcnGwRjm2ZoA68JFZKfoM4cOPPG2fr0iR72p3XanznOlw57HJ9RlYRNt75gIMIKgB1r0dxY5Jojq1m8uobYjg== --user_agent "$UA" --from $MAX
+#mkdir -p /INET/certlog/work/halloumi_2026h1
+#MAX=$(find /INET/certlog/work/halloumi_2026h1 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
+#MAX=${MAX:-0}
+#go run main/main.go --tiled --out /INET/certlog/work/halloumi_2026h1/halloumi26h1_$MAX --url https://halloumi2026h1.mon.ct.ipng.ch/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzdcnGwRjm2ZoA68JFZKfoM4cOPPG2fr0iR72p3XanznOlw57HJ9RlYRNt75gIMIKgB1r0dxY5Jojq1m8uobYjg== --user_agent "$UA" --from $MAX
 
-mkdir -p /INET/certlog/work/halloumi_2026h2a
-MAX=$(find /INET/certlog/work/halloumi_2026h2a -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
-MAX=${MAX:-0}
-go run main/main.go --tiled --out /INET/certlog/work/halloumi_2026h2a/halloumi26h2a_$MAX --url https://halloumi2026h2a.mon.ct.ipng.ch/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEiGh4zMsdukTgrdk9iPIwz9OfU9TQVi4Mxufpmnlrzv3ivJcxVhrST4XQSeQoF5LlFVIU6PL4IzrYl12BUWn9rQ== --user_agent "$UA" --from $MAX
+#mkdir -p /INET/certlog/work/halloumi_2026h2a
+#MAX=$(find /INET/certlog/work/halloumi_2026h2a -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
+#MAX=${MAX:-0}
+#go run main/main.go --tiled --out /INET/certlog/work/halloumi_2026h2a/halloumi26h2a_$MAX --url https://halloumi2026h2a.mon.ct.ipng.ch/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEiGh4zMsdukTgrdk9iPIwz9OfU9TQVi4Mxufpmnlrzv3ivJcxVhrST4XQSeQoF5LlFVIU6PL4IzrYl12BUWn9rQ== --user_agent "$UA" --from $MAX
 
 mkdir -p /INET/certlog/work/halloumi_2027h1
 MAX=$(find /INET/certlog/work/halloumi_2027h1 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)

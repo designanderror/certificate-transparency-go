@@ -5,15 +5,15 @@ source "$(dirname "$0")/tiled_config.sh"
 
 cd /INET/certlog/work/certificate-transparency-go
 
-mkdir -p /INET/certlog/work/gouda_2026h1
-MAX=$(find /INET/certlog/work/gouda_2026h1 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
-MAX=${MAX:-0}
-go run main/main.go --tiled --out /INET/certlog/work/gouda_2026h1/gouda26h1_$MAX --url https://gouda2026h1.mon.ct.ipng.ch/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAER6wvqVwhf5isuCtwSfNjTOrqwZg0vZuIMP7xk8fPmJfaFZCte1ptQiqNhRMCtqIgJvDcJyjkGVI8i44vxL877A== --user_agent "$UA" --from $MAX
+#mkdir -p /INET/certlog/work/gouda_2026h1
+#MAX=$(find /INET/certlog/work/gouda_2026h1 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
+#MAX=${MAX:-0}
+#go run main/main.go --tiled --out /INET/certlog/work/gouda_2026h1/gouda26h1_$MAX --url https://gouda2026h1.mon.ct.ipng.ch/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAER6wvqVwhf5isuCtwSfNjTOrqwZg0vZuIMP7xk8fPmJfaFZCte1ptQiqNhRMCtqIgJvDcJyjkGVI8i44vxL877A== --user_agent "$UA" --from $MAX
 
-mkdir -p /INET/certlog/work/gouda_2026h2
-MAX=$(find /INET/certlog/work/gouda_2026h2 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
-MAX=${MAX:-0}
-go run main/main.go --tiled --out /INET/certlog/work/gouda_2026h2/gouda26h2_$MAX --url https://gouda2026h2.mon.ct.ipng.ch/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjayczmhUMNftWy6VjvYXcTUEpvL8LIAKcYcxrxx5xxQGZEVvhnZeCnXVlsMWhq1h9J55eZfQWM/dqIr6GmoN9Q== --user_agent "$UA" --from $MAX
+#mkdir -p /INET/certlog/work/gouda_2026h2
+#MAX=$(find /INET/certlog/work/gouda_2026h2 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
+#MAX=${MAX:-0}
+#go run main/main.go --tiled --out /INET/certlog/work/gouda_2026h2/gouda26h2_$MAX --url https://gouda2026h2.mon.ct.ipng.ch/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjayczmhUMNftWy6VjvYXcTUEpvL8LIAKcYcxrxx5xxQGZEVvhnZeCnXVlsMWhq1h9J55eZfQWM/dqIr6GmoN9Q== --user_agent "$UA" --from $MAX
 
 mkdir -p /INET/certlog/work/gouda_2027h1
 MAX=$(find /INET/certlog/work/gouda_2027h1 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)

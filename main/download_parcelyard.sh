@@ -5,10 +5,10 @@ source "$(dirname "$0")/tiled_config.sh"
 
 cd /INET/certlog/work/certificate-transparency-go
 
-mkdir -p /INET/certlog/work/parcelyard_2026h2
-MAX=$(find /INET/certlog/work/parcelyard_2026h2 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
-MAX=${MAX:-0}
-go run main/main.go --tiled --out /INET/certlog/work/parcelyard_2026h2/parcelyard26h2_$MAX --url https://storage.googleapis.com/parcelyard2026h2.prod.certificate.transparency.goog/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEP2H56bHx6pPm5mCku6PFpeRuA5Ux0gs8iwXIVhvVdbojs0pPwZqLtlIEoJNbjxMEePTYo/qDW85AjhMJITlavA== --user_agent "$UA" --from $MAX
+#mkdir -p /INET/certlog/work/parcelyard_2026h2
+#MAX=$(find /INET/certlog/work/parcelyard_2026h2 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
+#MAX=${MAX:-0}
+#go run main/main.go --tiled --out /INET/certlog/work/parcelyard_2026h2/parcelyard26h2_$MAX --url https://storage.googleapis.com/parcelyard2026h2.prod.certificate.transparency.goog/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEP2H56bHx6pPm5mCku6PFpeRuA5Ux0gs8iwXIVhvVdbojs0pPwZqLtlIEoJNbjxMEePTYo/qDW85AjhMJITlavA== --user_agent "$UA" --from $MAX
 
 mkdir -p /INET/certlog/work/parcelyard_2027h1
 MAX=$(find /INET/certlog/work/parcelyard_2027h1 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)

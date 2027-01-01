@@ -5,15 +5,15 @@ source "$(dirname "$0")/tiled_config.sh"
 
 cd /INET/certlog/work/certificate-transparency-go
 
-mkdir -p /INET/certlog/work/tuscolo_2026h1
-MAX=$(find /INET/certlog/work/tuscolo_2026h1 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
-MAX=${MAX:-0}
-go run main/main.go --tiled --out /INET/certlog/work/tuscolo_2026h1/tuscolo26h1_$MAX --url https://tuscolo2026h1.skylight.geomys.org/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEflxzMg2Ajjg7h1+ZIvQ9LV6yFvdj6uRi9YbvtRnSCgS2SamkH56WcPRaBTRYARPDIr5JwLqgJAVA/NvDxdJXOw== --user_agent "$UA" --from $MAX
+#mkdir -p /INET/certlog/work/tuscolo_2026h1
+#MAX=$(find /INET/certlog/work/tuscolo_2026h1 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
+#MAX=${MAX:-0}
+#go run main/main.go --tiled --out /INET/certlog/work/tuscolo_2026h1/tuscolo26h1_$MAX --url https://tuscolo2026h1.skylight.geomys.org/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEflxzMg2Ajjg7h1+ZIvQ9LV6yFvdj6uRi9YbvtRnSCgS2SamkH56WcPRaBTRYARPDIr5JwLqgJAVA/NvDxdJXOw== --user_agent "$UA" --from $MAX
 
-mkdir -p /INET/certlog/work/tuscolo_2026h2
-MAX=$(find /INET/certlog/work/tuscolo_2026h2 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
-MAX=${MAX:-0}
-go run main/main.go --tiled --out /INET/certlog/work/tuscolo_2026h2/tuscolo26h2_$MAX --url https://tuscolo2026h2.skylight.geomys.org/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEaA6P0i7JTsd9XfzF1/76avRWA3XXI4NStsFO/aFtBp6SY7olDEMiPSFSxGzFQjKA1r9vgG/oFQwurlWMy9FQNw== --user_agent "$UA" --from $MAX
+#mkdir -p /INET/certlog/work/tuscolo_2026h2
+#MAX=$(find /INET/certlog/work/tuscolo_2026h2 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
+#MAX=${MAX:-0}
+#go run main/main.go --tiled --out /INET/certlog/work/tuscolo_2026h2/tuscolo26h2_$MAX --url https://tuscolo2026h2.skylight.geomys.org/ --key MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEaA6P0i7JTsd9XfzF1/76avRWA3XXI4NStsFO/aFtBp6SY7olDEMiPSFSxGzFQjKA1r9vgG/oFQwurlWMy9FQNw== --user_agent "$UA" --from $MAX
 
 mkdir -p /INET/certlog/work/tuscolo_2027h1
 MAX=$(find /INET/certlog/work/tuscolo_2027h1 -type f -exec sh -c "zstdcat {} | tail -n 1000 | cut -d, -f1" \; | sort -n | tail -n 1)
