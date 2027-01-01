@@ -30,7 +30,7 @@ import (
 
 var (
 	out       = flag.String("out", "", "")
-	from      = flag.Int64("from", 0, "")
+	from      = flag.Int64("from", 0, "last index already downloaded; the download starts at the entry after it (0: start at the beginning of the log)")
 	to        = flag.Int64("to", 0, "")
 	url       = flag.String("url", "", "")
 	noPrecert = flag.Bool("no_precert", false, "")
@@ -52,6 +52,12 @@ func main() {
 	}
 	if url == nil || *url == "" {
 		panic("Please provide 'url'")
+	}
+
+	// The download scripts pass the highest index they already have, so start at
+	// the one after it. They pass 0 when there is no data yet.
+	if *from > 0 {
+		*from++
 	}
 
 	fmt.Println("out: ", *out)
@@ -108,18 +114,20 @@ func main() {
 		return getFileWriter(filePath, zstd.SpeedBetterCompression)
 	}
 
-	out, closeFunc, err := createNewOutputFile(1)
-	if err != nil {
-		panic(err)
-	}
-
 	go func() {
-		fileNum := 1
+		// Files are only created once there is an entry to write, so a run that
+		// finds nothing new leaves no file behind.
+		var out io.Writer
+		var closeFunc func() error
+		fileNum := 0
 		for entry := range nameChan {
-			if entriesWritten >= maxEntriesPerFile {
-				// Close the current file and create a new one
-				closeFunc()
+			if out == nil || entriesWritten >= maxEntriesPerFile {
+				// Close the current file, if any, and create a new one
+				if closeFunc != nil {
+					closeFunc()
+				}
 				fileNum++
+				var err error
 				out, closeFunc, err = createNewOutputFile(fileNum)
 				if err != nil {
 					panic(err)
@@ -134,7 +142,9 @@ func main() {
 		}
 
 		// Close the last file
-		closeFunc()
+		if closeFunc != nil {
+			closeFunc()
+		}
 		done <- true
 	}()
 
@@ -178,6 +188,10 @@ func main() {
 			panic(err)
 		}
 		log.Printf("Got checkpoint: origin %q, tree size %d", checkpoint.Origin, checkpoint.N)
+		if *from >= checkpoint.N {
+			log.Printf("Nothing to download: next index %d, tree size %d", *from, checkpoint.N)
+			return
+		}
 
 		g := errgroup.Group{}
 		g.SetLimit(2000)
@@ -246,6 +260,10 @@ func main() {
 		panic(err)
 	}
 	log.Printf("Got STH: %v", sth)
+	if *from >= int64(sth.TreeSize) {
+		log.Printf("Nothing to download: next index %d, tree size %d", *from, sth.TreeSize)
+		return
+	}
 
 	g := errgroup.Group{}
 	g.SetLimit(2000)
